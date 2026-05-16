@@ -1,0 +1,73 @@
+## Prompts Used in Cursor — ekantipur.com Scraper
+## Audio Bee Data Extraction Intern Assessment
+
+
+
+[PROMPT 1 — Project skeleton]
+
+"Write a Python Playwright script skeleton for scraping ekantipur.com.
+It should have two separate functions: scrape_entertainment(page) and scrape_cartoon(page).
+Each should return a dict or list. Add a main() function that:
+- Launches Chromium with headless=False
+- Creates a browser context with a realistic user_agent
+- Calls both scrape functions
+- Saves the result to output.json with ensure_ascii=False and indent=2
+Don't fill in selectors yet — just put TODO comments where the extraction logic will go."
+
+
+
+[PROMPT 2 — Entertainment article extraction]
+
+"In scrape_entertainment, I've confirmed the following DOM structure via DevTools:
+
+  div.category-inner-wrapper        <- article card root
+    div.category-image
+      img (class='loaded', src=full URL, no data-src)
+    div.category-description
+      h2 > a                        <- title, no classes on h2 or a
+      div.author-name > a           <- author display name
+
+Write the extraction logic to loop through the first 5 cards using
+page.query_selector_all('div.category-inner-wrapper').
+For each card extract: title, image_url, author.
+Set category to 'मनोरञ्जन' hardcoded — DevTools confirmed there is no
+dedicated category label element on these cards.
+Wrap each field in its own try/except so one missing field doesn't skip the whole article."
+
+
+
+[PROMPT 3 — Cartoon page structure]
+
+"I inspected ekantipur.com/cartoon in DevTools and found this structure:
+
+  div.cartoon-wrapper               <- card root, first card = latest cartoon
+    div.cartoon-image > img         <- cartoon image (src attribute)
+    div.cartoon-description > p     <- text like 'गजब छ बा! -' or 'title - author'
+
+Write the scrape_cartoon function to:
+1. Navigate to https://ekantipur.com/cartoon
+2. Wait for div.cartoon-wrapper
+3. Grab the first card only
+4. Extract image_url from div.cartoon-image img src
+5. Extract title and author by parsing div.cartoon-description > p
+   The format is 'title - author' or just 'title -' if no author
+   Split on ' - ' and strip both parts"
+
+
+
+[PROMPT 4 — Parser helper for cartoon description]
+
+"Write a small helper function _parse_cartoon_description_line(line) that:
+- Takes a string like 'गजब छ बा! -' or 'गजब छ बा! - अविन'
+- Splits on ' - ' to get title and author
+- Strips trailing ' -' or '-' from title if author part is empty
+- Returns a tuple (title, author) where either can be None if not found"
+
+
+
+[PROMPT 5 — Error handling pass]
+(Used Ctrl+K inline edit — selected the for loop in scrape_entertainment)
+
+"Wrap each individual field extraction (title, image_url, author) in its own
+try/except Exception block. Print a warning to sys.stderr with the card index
+and error message. Don't let one failed field abort the whole article."
